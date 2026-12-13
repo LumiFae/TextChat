@@ -52,8 +52,6 @@ public static class DisplayManager
         string prefix = string.Format(Plugin.Instance.Translation.UserInterfacePrefix, player.DisplayName);
         text = prefix + text;
         
-        Logger.Info(text);
-        
         DisplayText textElem = Element.AddText(text);
         ActiveText.Add(textElem);
         

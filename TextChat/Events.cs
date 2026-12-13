@@ -74,8 +74,6 @@ namespace TextChat
                 SelectingMessageType.Invoke(ev);
                 type = ev.Type;
             }
-            
-            Logger.Info(type);
 
             // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (type == MessageType.Other && SendingOtherMessage == null)
@@ -145,10 +143,7 @@ namespace TextChat
         public static void OnChangedRole(PlayerChangedRoleEventArgs ev)
         {
             if (ev.NewRole.RoleTypeId.IsDead())
-            {
-                Logger.Info("Showing to dead person");
                 DisplayManager.Canvas.Show(ev.Player.ReferenceHub);
-            }
             else
                 DisplayManager.Canvas.Hide(ev.Player.ReferenceHub);
         }
