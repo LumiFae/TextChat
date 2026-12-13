@@ -21,8 +21,8 @@ namespace TextChat
             
             PlayerEvents.ChangingRole += OnChangingRole;
             PlayerEvents.ChangedRole += Events.OnChangedRole;
-            
-            DisplayManager.CreateCanvas();
+            ServerEvents.WaitingForPlayers += Events.OnWaitingForPlayers;
+            ServerEvents.RoundRestarted += Events.OnRestarted;
         }
 
         public override void Disable()
@@ -33,6 +33,8 @@ namespace TextChat
             
             PlayerEvents.ChangingRole -= OnChangingRole;
             PlayerEvents.ChangedRole -= Events.OnChangedRole;
+            ServerEvents.WaitingForPlayers -= Events.OnWaitingForPlayers;
+            ServerEvents.RoundRestarted -= Events.OnRestarted;
         }
 
         private void OnChangingRole(PlayerChangingRoleEventArgs ev)

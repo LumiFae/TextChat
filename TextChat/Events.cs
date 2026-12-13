@@ -1,5 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 using LabApi.Events.Arguments.PlayerEvents;
+using LabApi.Events.Arguments.ServerEvents;
 using LabApi.Features.Console;
 using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;
@@ -146,6 +147,16 @@ namespace TextChat
                 DisplayManager.Canvas.Show(ev.Player.ReferenceHub);
             else
                 DisplayManager.Canvas.Hide(ev.Player.ReferenceHub);
+        }
+
+        public static void OnRestarted()
+        {
+            DisplayManager.Canvas.Destroy();
+        }
+
+        public static void OnWaitingForPlayers()
+        {
+            DisplayManager.CreateCanvas();
         }
     }
 }

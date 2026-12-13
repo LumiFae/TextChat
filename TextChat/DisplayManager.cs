@@ -27,12 +27,13 @@ public static class DisplayManager
             .HideByDefault()
             .WithWidth(Length.Percent(100))
             .WithHeight(Length.Percent(100))
+            .WithFontSize(Length.Pixels(22))
             .WithTextColor(Color.white);
 
         Element = Canvas
             .AddElement()
             .PositionAbsolute()
-            .PlaceBottomLeft(Length.Percent(15), Length.Percent(5))
+            .PlaceBottomLeft(Length.Percent(15), Length.Percent(17.5f))
             .WithMaxWidth(Length.Percent(30));
         
         Canvas.Spawn();
@@ -66,7 +67,8 @@ public static class DisplayManager
         ActiveText.Remove(text);
         if (text.Id == null)
             return;
-        
+
+        text.Content = string.Empty;
         text.Remove();
     }
 }
