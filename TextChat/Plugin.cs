@@ -1,5 +1,6 @@
 using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Events.Handlers;
+using LabApi.Features;
 using LabApi.Loader;
 
 namespace TextChat
@@ -19,6 +20,9 @@ namespace TextChat
             MessageChecker.Register();
             
             PlayerEvents.ChangingRole += OnChangingRole;
+            PlayerEvents.ChangedRole += Events.OnChangedRole;
+            
+            DisplayManager.CreateCanvas();
         }
 
         public override void Disable()
@@ -28,6 +32,7 @@ namespace TextChat
             MessageChecker.Unregister();
             
             PlayerEvents.ChangingRole -= OnChangingRole;
+            PlayerEvents.ChangedRole -= Events.OnChangedRole;
         }
 
         private void OnChangingRole(PlayerChangingRoleEventArgs ev)
@@ -54,7 +59,7 @@ namespace TextChat
         public override string Name { get; } = "TextChat";
         public override string Description { get; } = "Adds text chat functionality to global and proximity areas.";
         public override string Author { get; } = "LumiFae";
-        public override Version Version { get; } = new(1, 2, 1);
-        public override Version RequiredApiVersion { get; } = new(1, 0, 2);
+        public override Version Version { get; } = new(2, 0, 0);
+        public override Version RequiredApiVersion { get; } = new(LabApiProperties.CompiledVersion);
     }
 }

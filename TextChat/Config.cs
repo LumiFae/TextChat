@@ -28,6 +28,12 @@ namespace TextChat
         [Description("This option tells the client whether their command has failed if true. If false then it won't say it failed, but will continue to show the right translation.")]
         public bool CanFail { get; set; } = true;
 
+        public int MaxUserInterfaceMessages { get; set; } = 5;
+
+        public int MaxUserInterfaceMessageLength { get; set; } = 100;
+        
+        public float MessageCooldown { get; set; } = 2;
+
         [Description("This option enables debug logging for the plugin, good for debugging issues.")]
         public bool Debug { get; set; } = false;
     }

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TextChat.Discord/TextChat.Discord.csproj" />
+  <Project Path="TextChat/TextChat.csproj" />
+</Solution>

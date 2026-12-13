@@ -1,7 +1,11 @@
 ﻿using System.Text.RegularExpressions;
+using LabApi.Events.Arguments.PlayerEvents;
 using LabApi.Features.Console;
+using LabApi.Features.Extensions;
 using LabApi.Features.Wrappers;
+using TextChat.API.Enums;
 using TextChat.API.EventArgs;
+using TextChat.API.Features;
 
 namespace TextChat
 {
@@ -27,40 +31,19 @@ namespace TextChat
         public static event Action<SentMessageEventArgs> SentMessage;
 
         /// <summary>
-        /// Invoked before sending a proximity message.
-        /// </summary>
-        public static event Action<SendingProximityMessageEventArgs> SendingProximityMessage;
-
-        /// <summary>
-        /// Invoked whenever a proximity message is sent.
-        /// </summary>
-        public static event Action<SentProximityMessageEventArgs> SentProximityMessage;
-
-        /// <summary>
         /// Invoked before a current message hint is sent to the player, allows for overwriting the hint sending method.
         /// </summary>
         public static event Action<SendingProximityHintEventArgs> SendingProximityHint;
-
-        /// <summary>
-        /// Invoked when a chat message spawns above a players head.
-        /// </summary>
-        public static event Action<SpawnedProximityChatEventArgs> SpawnedProximityChat;
 
         /// <summary>
         /// Invoked before sending a message not controlled by this plugin.
         /// </summary>
         public static event Action<SendingOtherMessageEventArgs> SendingOtherMessage;
 
-        /// <summary>
-        /// Invoked whenever a person that doesn't have an allowed role sends a message.
-        /// </summary>
-        public static event Action<SentOtherMessageEventArgs> SentOtherMessage;
+        public static event Action<SelectingMessageTypeEventArgs> SelectingMessageType;
 
         public static string TrySendMessage(Player player, string text)
         {
-            if (text.Length > Plugin.Instance.Config.MaxMessageLength)
-                return Translation.ContentTooLong;
-
             SendingMessageEventArgs sendingMsgEventArgs = OnSendingMessage(player, text);
 
             if (sendingMsgEventArgs.Response != null)
@@ -77,25 +60,54 @@ namespace TextChat
             // prevents people from putting their own styles into the text
             text = MessageChecker.NoParse(text);
 
+            MessageType type = MessageType.Other;
+            
             if (player.IsAlive && !player.IsSCP)
+                type = MessageType.Proximity;
+
+            if (!player.IsAlive || player.IsSCP)
+                type = MessageType.UI;
+
+            if (SelectingMessageType != null)
             {
-                Logger.Debug($"{player} is sending a proximity chat message.", Config.Debug);
-                SendingProximityMessageEventArgs sendingProximityMessageEventArgs =
-                    OnSendingProximityMessage(player, text);
+                SelectingMessageTypeEventArgs ev = new(player, text, type);
+                SelectingMessageType.Invoke(ev);
+                type = ev.Type;
+            }
+            
+            Logger.Info(type);
 
-                if (sendingProximityMessageEventArgs.Response != null)
-                    return sendingProximityMessageEventArgs.Response;
+            // ReSharper disable once ConvertIfStatementToSwitchStatement
+            if (type == MessageType.Other && SendingOtherMessage == null)
+                return Translation.NotValidRole;
 
+            if (type == MessageType.Proximity)
+            {
+                if (text.Length > Plugin.Instance.Config.MaxMessageLength)
+                    return Translation.ContentTooLong;
+                
                 Component.TrySpawn(player, text);
-
-                SentMessage?.Invoke(new(player, text));
-                SentProximityMessage?.Invoke(new(player, text));
-
+                SentMessage?.Invoke(new(player, text, type));
                 return null;
             }
 
-            if (SendingOtherMessage == null)
-                return Translation.NotValidRole;
+            if (type == MessageType.UI)
+            {
+                if (text.Length > Plugin.Instance.Config.MaxUserInterfaceMessageLength)
+                    return Translation.ContentTooLong;
+
+                try
+                {
+                    DisplayManager.AddText(player, text);
+                }
+                catch (UIException ex)
+                {
+                    return ex.Message;
+                }
+
+                SentMessage?.Invoke(new(player, text, type));
+                return null;
+            }
 
             Logger.Debug($"{player} is sending a other chat message.", Config.Debug);
             
@@ -104,8 +116,7 @@ namespace TextChat
             if (sendingOtherMessageEventArgs.Response != null)
                 return sendingOtherMessageEventArgs.Response;
 
-            SentMessage?.Invoke(new(player, text));
-            SentOtherMessage?.Invoke(new(player, text));
+            SentMessage?.Invoke(new(player, text, type));
 
             return null;
         }
@@ -114,13 +125,6 @@ namespace TextChat
         {
             SendingMessageEventArgs ev = new(player, text);
             SendingMessage?.Invoke(ev);
-            return ev;
-        }
-
-        public static SendingProximityMessageEventArgs OnSendingProximityMessage(Player player, string text)
-        {
-            SendingProximityMessageEventArgs ev = new(player, text);
-            SendingProximityMessage?.Invoke(ev);
             return ev;
         }
 
@@ -138,11 +142,15 @@ namespace TextChat
             return ev;
         }
 
-        public static SpawnedProximityChatEventArgs OnSpawnedProximityChat(Player player, string text)
+        public static void OnChangedRole(PlayerChangedRoleEventArgs ev)
         {
-            SpawnedProximityChatEventArgs ev = new(player, text);
-            SpawnedProximityChat?.Invoke(ev);
-            return ev;
+            if (ev.NewRole.RoleTypeId.IsDead())
+            {
+                Logger.Info("Showing to dead person");
+                DisplayManager.Canvas.Show(ev.Player.ReferenceHub);
+            }
+            else
+                DisplayManager.Canvas.Hide(ev.Player.ReferenceHub);
         }
     }
 }

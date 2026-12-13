@@ -100,8 +100,8 @@ namespace TextChat
 
             Logger.Debug($"Spawning {player}'s {text} component", Config.Debug);
             
-            TextToy toy = TextToy.Create(new(0, Config.HeightOffset, 0), player.GameObject.transform);
-            toy.TextFormat = $"<size={Config.TextSize}em>{Plugin.Instance.Translation.Prefix}{text}</size>";
+            TextToy toy = TextToy.Create(new(0, Config.HeightOffset, 0), player.GameObject!.transform);
+            toy!.TextFormat = $"<size={Config.TextSize}em>{Plugin.Instance.Translation.Prefix}{text}</size>";
 
             Component comp = toy.GameObject.AddComponent<Component>();
 
@@ -123,8 +123,6 @@ namespace TextChat
 
             if (ev.IsAllowed)
                 player.SendHint(ev.HintContent, Config.MessageExpireTime);
-
-            Events.OnSpawnedProximityChat(player, text);
         }
 
         public static bool CanSpawn(RoleTypeId role) => role.IsAlive() && !role.IsScp();

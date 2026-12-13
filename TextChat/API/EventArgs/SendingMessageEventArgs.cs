@@ -1,4 +1,5 @@
 using LabApi.Features.Wrappers;
+using TextChat.API.Enums;
 
 namespace TextChat.API.EventArgs
 {
